@@ -5,7 +5,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.svm import SVR, LinearSVC
 from sklearn.neighbors import KNeighborsRegressor
-from sklearn.metrics import  mean_squared_error, r2_score, accuracy_score, f1_score, precision_score, recall_score, confusion_matrix
+from sklearn.metrics import  mean_squared_error, r2_score, accuracy_score, f1_score, precision_score, recall_score, confusion_matrix, classification_report
 KEEP = ["Arjuna", "Krishna", "Bhima", "Karna", "Yudhishthira",
         "Bhishma", "Drona", "Duryodhana", "Satyaki", "Aswatthaman"]
 data = pd.read_csv("mahabharata_chunks.csv")
@@ -26,27 +26,37 @@ model1.fit(X_train_tfidf, y_train)
 y_pred1 = model1.predict(X_test_tfidf)
 accuracy = accuracy_score(y_test, y_pred1)
 recall = recall_score(y_test, y_pred1, average='macro')
-precision = precision_score(y_test, y_pred1, average='macro')
-f1 = f1_score(y_test, y_pred1, average='macro')
+precision = precision_score(y_test, y_pred1, average='macro', zero_division=0)
+f1 = f1_score(y_test, y_pred1, average='macro', zero_division=0)
 confusion = confusion_matrix(y_test, y_pred1)
-print(f"Predictions: {y_pred1}, Accuracy: {accuracy}, Recall: {recall}, Precision: {precision}, F1: {f1}, Confusion Matrix: {confusion}")
-
-model2 = RandomForestClassifier(n_estimators=100, random_state=42)
+report = classification_report(y_test, y_pred1, zero_division=0)
+model2 = RandomForestClassifier(n_estimators=100, random_state=42, class_weight='balanced')
 model2.fit(X_train_tfidf, y_train)
 y_pred2 = model2.predict(X_test_tfidf)
 accuracy2 = accuracy_score(y_test, y_pred2)
 recall2 = recall_score(y_test, y_pred2, average='macro')
-precision2 = precision_score(y_test, y_pred2, average='macro')
-f1_2 = f1_score(y_test, y_pred2, average='macro')
+precision2 = precision_score(y_test, y_pred2, average='macro', zero_division=0)
+f1_2 = f1_score(y_test, y_pred2, average='macro', zero_division=0)
 confusion2 = confusion_matrix(y_test, y_pred2)
-print(f"Predictions: {y_pred2}, Accuracy: {accuracy2}, Recall: {recall2}, Precision: {precision2}, F1: {f1_2}, Confusion Matrix: {confusion2}")
-
-model3 = LinearSVC()
+report2 = classification_report(y_test, y_pred2, zero_division=0)
+model3 = LinearSVC(class_weight='balanced', max_iter=10000)
 model3.fit(X_train_tfidf, y_train)
 y_pred3 = model3.predict(X_test_tfidf)
 accuracy3 = accuracy_score(y_test, y_pred3)
 recall3 = recall_score(y_test, y_pred3, average='macro')
-precision3 = precision_score(y_test, y_pred3, average='macro')
-f1_3 = f1_score(y_test, y_pred3, average='macro')
+precision3 = precision_score(y_test, y_pred3, average='macro', zero_division=0)
+f1_3 = f1_score(y_test, y_pred3, average='macro', zero_division=0)
 confusion3 = confusion_matrix(y_test, y_pred3)
-print(f"Predictions: {y_pred3}, Accuracy: {accuracy3}, Recall: {recall3}, Precision: {precision3}, F1: {f1_3}, Confusion Matrix: {confusion3}")
+report3 = classification_report(y_test, y_pred3, zero_division=0)
+results = pd.DataFrame({
+        "Model" : ["Logistic Regression", "Random Forest", "Linear SVC"],
+        "Accuracy" : [accuracy, accuracy2, accuracy3],
+        "Recall" : [recall, recall2, recall3],
+        "Precision" : [precision, precision2, precision3],
+        "F1 Score" : [f1, f1_2, f1_3],                    
+}).set_index("Model")
+
+print("Classification Report for Logistic Regression:\n", report)
+print("Classification Report for Random Forest:\n", report2)
+print("Classification Report for Linear SVC:\n", report3)
+print("Results:\n", results.round(3))
