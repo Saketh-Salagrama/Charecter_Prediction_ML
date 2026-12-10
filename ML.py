@@ -1,11 +1,14 @@
+from sklearn import metrics
 from NLP import tfidf_vectorization, lemmatisation, stopwordremoval
 import pandas as pd
-from sklearn.model_selection import train_test_split, GroupShuffleSplit
+import json
+from sklearn.model_selection import GroupShuffleSplit, GroupKFold, cross_val_score
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.svm import SVR, LinearSVC
 from sklearn.neighbors import KNeighborsRegressor
 from sklearn.metrics import  mean_squared_error, r2_score, accuracy_score, f1_score, precision_score, recall_score, confusion_matrix, classification_report
+grp = GroupKFold(n_splits=5)
 KEEP = ["Arjuna", "Krishna", "Bhima", "Karna", "Yudhishthira",
         "Bhishma", "Drona", "Duryodhana", "Satyaki", "Aswatthaman"]
 data = pd.read_csv("mahabharata_chunks.csv")
@@ -55,8 +58,27 @@ results = pd.DataFrame({
         "Precision" : [precision, precision2, precision3],
         "F1 Score" : [f1, f1_2, f1_3],                    
 }).set_index("Model")
-
+cv_scores = {}
+for name, model in zip(["Logistic Regression", "Random Forest", "Linear SVC"], [model1, model2, model3]):
+    scores = cross_val_score(model, X_train_tfidf, y_train, cv = grp, groups=data["group_id"].iloc[train_idx], scoring='accuracy')
+    cv_scores[name] = scores
+    print(f"Scores for {name}: {scores}\n")
+    print(f"Mean accuracy for {name}: {scores.mean()}\n")
+    print(f"Standard deviation for {name}: {scores.std()}\n")
 print("Classification Report for Logistic Regression:\n", report)
 print("Classification Report for Random Forest:\n", report2)
 print("Classification Report for Linear SVC:\n", report3)
 print("Results:\n", results.round(3))
+
+metrics = {
+    "classes": list(model1.classes_),
+    "accuracy": float(accuracy),
+    "macro_f1": float(f1),
+    "report": report,
+    "confusion": confusion.tolist(),
+    "cv_mean": float(cv_scores["Logistic Regression"].mean()),
+    "cv_std": float(cv_scores["Logistic Regression"].std()),
+    "baseline": float(y_test.value_counts(normalize=True).max()),
+}
+with open("metrics.json", "w") as f:
+    json.dump(metrics, f)

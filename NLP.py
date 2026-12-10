@@ -12,7 +12,6 @@ nltk.download("wordnet")
 nltk.download("punkt")
 nltk.download("punkt_tab")
 nltk.download("stopwords")
-text = open("Mahabharata.txt", encoding="utf-8").read()
 stop_words = set(stopwords.words("english"))
 def stopwordremoval(data):
     all_filtered = []
@@ -52,10 +51,13 @@ def search(query, tfidf, X, chunks, top = 3):
     results = [(chunks[i], scores[0][i]) for i in top_indices]
     return results
 
-chunks = splitting(text[:200000])
-filtered = stopwordremoval(chunks)
-lemmas = lemmatisation(filtered)
-tfidf, X = tfidf_vectorization(lemmas)
-results = search("the Pandavas were cheated in a game of dice", tfidf, X, chunks)
-for text, score in results:
-    print(round(score, 3), text[:150])
+if __name__ == "__main__":
+    text = open("Mahabharata.txt", encoding="utf-8").read()
+
+    chunks = splitting(text[:200000])
+    filtered = stopwordremoval(chunks)
+    lemmas = lemmatisation(filtered)
+    tfidf, X = tfidf_vectorization(lemmas)
+    results = search("the Pandavas were cheated in a game of dice", tfidf, X, chunks)
+    for text, score in results:
+        print(round(score, 3), text[:150])
