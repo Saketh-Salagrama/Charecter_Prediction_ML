@@ -1,18 +1,23 @@
-from sklearn import metrics
 from NLP import tfidf_vectorization, lemmatisation, stopwordremoval
 import pandas as pd
 import json
 from sklearn.model_selection import GroupShuffleSplit, GroupKFold, cross_val_score
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.svm import SVR, LinearSVC
-from sklearn.neighbors import KNeighborsRegressor
-from sklearn.metrics import  mean_squared_error, r2_score, accuracy_score, f1_score, precision_score, recall_score, confusion_matrix, classification_report
+from sklearn.svm import LinearSVC
+from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score, confusion_matrix, classification_report
 grp = GroupKFold(n_splits=5)
 KEEP = ["Arjuna", "Krishna", "Bhima", "Karna", "Yudhishthira",
         "Bhishma", "Drona", "Duryodhana", "Satyaki", "Aswatthaman"]
+
+NONE_LABEL = "No clear character"
+
 data = pd.read_csv("mahabharata_chunks.csv")
-data = data[data["main_character"].isin(KEEP)].reset_index(drop = True)
+labelled = data[data["main_character"].isin(KEEP)]
+nothing = data[data["n_characters_mentioned"] == 0].sample(n=900, random_state=42)
+nothing = nothing.assign(main_character=NONE_LABEL)
+data = pd.concat([labelled, nothing]).reset_index(drop=True)
+
 X = data["text_masked"]
 y = data["main_character"]
 Splitter = GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=42)

@@ -5,6 +5,51 @@
     </head>
     <body>
         <h1>Welcome to My App</h1>
-        <p>This is a simple web application.</p>
+        <p>Paste a Passage  (atleast 10 words), the model predicts which charecter it belongs to.</p>
+        <textarea id = "passage" placeholder="Paste the passage here"></textarea>
+        <button id="predictbtn">Predict</button>
+        <div class = "prediction">
+            <p id = "result"></p>
+        </div>
+        <p id = "error"></p>
+        <p id = "metrics"></p>
+<script>
+    async function predictions() {
+    const passage = document.getElementById("passage").value;
+    const result = document.getElementById("result");
+    const error = document.getElementById("error");
+    result.innerHTML = "Predicting...";
+    error.innerHTML = "";
+    const response = await fetch("/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: passage })
+    });
+    const data = await response.json();
+    if (response.ok) {
+        let html = "";
+        for (let i = 0; i < data.predictions.length; i++) {
+            html = html + (i + 1) + ". " + data.predictions[i][0] + ": " + data.predictions[i][1] + "%<br>";
+        }
+        if (data.predictions[0][0] === "No clear character") {
+    result.innerHTML = "This passage does not seem to be about one of the 10 characters.<br>" + html;
+} else {
+    result.innerHTML = html;
+}
+    } else {
+        error.innerHTML = "Error: " + data.detail;
+        result.innerHTML = "";
+    }
+}
+
+async function loadmetrics() {
+    const response = await fetch("/metrics");
+    const data = await response.json();
+    document.getElementById("metrics").textContent = "Accuracy: " + data.accuracy.toFixed(3) + ", 5-Fold Cross Validation Accuracy: " + data.cv_mean.toFixed(3) + " +/- " + data.cv_std.toFixed(3);
+}
+
+document.getElementById("predictbtn").addEventListener("click", predictions);
+loadmetrics();
+</script>
     </body>
 </html>

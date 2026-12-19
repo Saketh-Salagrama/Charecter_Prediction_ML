@@ -8,10 +8,10 @@ from sklearn.metrics.pairwise import cosine_similarity
 import numpy as np
 import pandas as pd
 import pickle
-nltk.download("wordnet")
-nltk.download("punkt")
-nltk.download("punkt_tab")
-nltk.download("stopwords")
+#nltk.download("wordnet")
+#nltk.download("punkt")
+#nltk.download("punkt_tab")
+#nltk.download("stopwords")
 stop_words = set(stopwords.words("english"))
 def stopwordremoval(data):
     all_filtered = []

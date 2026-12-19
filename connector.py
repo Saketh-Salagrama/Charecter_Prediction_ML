@@ -16,5 +16,5 @@ def predict_top3(text):
     best_indices = probabilities.argsort()[::-1][:3]
     top3 = []
     for i in best_indices:
-        top3.append((model.classes_[i], probabilities[i]))
+        top3.append((str(model.classes_[i]), round(float(probabilities[i]) * 100, 1)))
     return top3
